@@ -4,6 +4,15 @@
 
 _No unreleased changes yet._
 
+## 0.2.1 — 2026-12-29
+
+### Changed
+
+- The requirements generator keeps the first three lines of `requirements.txt`
+  and rebuilds the rest as one alphabetically sorted dependency list.
+  It takes runtime and development requirements from `pyproject.toml` and
+  derives version ranges for other packages from the project's `.venv`.
+
 ## 0.2.0 — 2026-12-29
 
 ### Added

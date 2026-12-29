@@ -4,7 +4,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 git status
 
 git add -A
-git commit -m "Initial commit"
+git commit -m "..."
 git push origin main
 deactivate
 
@@ -20,7 +20,7 @@ deactivate
 UPDATE PROMPT:
 
 
-RELEASE_VERSION: 0.2.0
+RELEASE_VERSION: 0.2.1
 
 Prepare a new release for the current RPT4MVEE project.
 
@@ -51,7 +51,7 @@ Then follow these steps.
      - Use Fixed for corrections to bugs or other broken behavior in existing features.
    - Leave previous releases intact.
 3. Leave generated content untouched. At commit time, the pre-commit hook runs these steps in order.
-   - scripts/update_requirements.py refreshes the generated section of requirements.txt from the project's .venv and preserves manual entries.
+   - scripts/update_requirements.py keeps the first three lines of requirements.txt and rebuilds one sorted dependency list from staged pyproject.toml and the project's .venv.
    - scripts/update_repo_structure.py copies the version and date from the first published release heading in staged HISTORY.md into the README.md fields "Version" and "Last updated". It rebuilds the "Repo structure" tree from staged files.
    - scripts/check_version_history.py validates the release. The README header may still show the previous release during preparation.
 4. Verify that scripts/check_version_history.py checks [project].version against the first published release heading in HISTORY.md. Modify the checker only if necessary. Do not require the generated README header to match before the hook runs.

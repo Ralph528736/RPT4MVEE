@@ -10,9 +10,6 @@ from pathlib import Path
 
 from release import ROOT, read_source, update_generated
 
-HEADER = "# Generated from pyproject.toml and .venv"
-FOOTER = "# End of generated requirements"
-OLD_HEADER = "# Overige pakketten uit .venv (automatisch gegenereerd)"
 NAME = r"[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?"
 PACKAGE = re.compile(NAME + r"(?=[\s<>=!~;@\[]|$)")
 
@@ -31,44 +28,26 @@ def package_name(entry):
 
 
 def render(original, installed, project):
-    """Preserve manual requirements and regenerate the managed section."""
+    """Keep the three header lines and rebuild one sorted dependency list."""
     newline = "\r\n" if b"\r\n" in original else "\n"
-    lines = original.decode("utf-8-sig").splitlines()
-    for start, line in enumerate(lines):
-        if line == OLD_HEADER:
-            for entry in lines[start + 1 :]:
-                if entry.strip() and not re.fullmatch(
-                    NAME + r">=\S+,<\d+", entry
-                ):
-                    raise ValueError(
-                        "Move manual entries above the generated section."
-                    )
-            lines = lines[:start]
-            break
-        if line == HEADER:
-            if lines[-1] != FOOTER:
-                raise ValueError(
-                    "Keep manual entries above the generated section."
-                )
-            lines = lines[:start]
-            break
+    header = original.decode("utf-8-sig").splitlines()[:3]
+    if len(header) != 3 or not all(line.startswith("#") for line in header):
+        raise ValueError("Expected three comment lines atop requirements.txt.")
 
-    known = {key(project["name"]), "pip", "setuptools", "wheel"}
-    for line in lines:
-        entry = line.strip()
-        if entry and not entry.startswith("#"):
-            known.add(package_name(entry))
-
-    extras = {}
-    for entry in project.get("dependencies", []):
+    excluded = {key(project["name"]), "pip", "setuptools", "wheel"}
+    requirements = {}
+    dev = project.get("optional-dependencies", {}).get("dev", [])
+    for entry in [*project.get("dependencies", []), *dev]:
         name = package_name(entry)
-        if name not in known:
-            extras[name] = entry
+        if name not in excluded:
+            requirements[name] = entry
+
     for dist in installed:
         name = dist.metadata["Name"]
         if not name or not re.fullmatch(NAME, name):
             raise ValueError("Invalid package name in .venv")
-        if key(name) in known or key(name) in extras:
+        normalized = key(name)
+        if normalized in excluded or normalized in requirements:
             continue
         version = dist.version
         if not re.fullmatch(
@@ -76,16 +55,12 @@ def render(original, installed, project):
             version,
         ):
             raise ValueError(
-                f"Specify a manual requirement for {name} ({version})."
+                f"Declare a range for {name} ({version}) in pyproject.toml."
             )
         major = int(re.match(r"\d+", version)[0])
-        extras[key(name)] = f"{name}>={version},<{major + 1}"
-    while lines and not lines[-1].strip():
-        lines.pop()
-    if extras:
-        lines.extend(
-            ["", HEADER, *(extras[k] for k in sorted(extras)), FOOTER]
-        )
+        requirements[normalized] = f"{name}>={version},<{major + 1}"
+
+    lines = [*header, "", *(requirements[k] for k in sorted(requirements))]
     encoding = "utf-8-sig" if original.startswith(b"\xef\xbb\xbf") else "utf-8"
     return (newline.join(lines) + newline).encode(encoding)
 

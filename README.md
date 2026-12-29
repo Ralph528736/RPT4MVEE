@@ -1,6 +1,6 @@
 # RPT for MVEE
 
-**Version:** 0.2.0
+**Version:** 0.2.1
 
 **Last updated:** 2026-12-29
 
