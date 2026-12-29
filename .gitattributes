@@ -1,0 +1,18 @@
+# Normalize text in Git and use platform defaults for ordinary documents.
+* text=auto
+
+# Keep Python sources, configuration and JSON consistent across checkouts.
+*.py text eol=lf
+*.toml text eol=lf
+*.json text eol=lf
+.gitattributes text eol=lf
+
+# Git for Windows runs these entry points through a POSIX shell.
+/.githooks/pre-commit text eol=lf
+/.githooks/pre-push text eol=lf
+*.sh text eol=lf
+
+# Use Windows line endings for PowerShell and batch scripts.
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf

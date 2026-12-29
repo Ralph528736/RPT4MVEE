@@ -1,0 +1,12 @@
+# RPT4MVEE — Python 3.12 till 3.14
+# Install with: python -m pip install -r requirements.txt
+# pyproject.toml is the canonical source for these dependency ranges.
+
+# Development and automated tests
+ruff>=0.12,<1
+
+# General dependencies
+
+# Generated from pyproject.toml and .venv
+numpy
+# End of generated requirements

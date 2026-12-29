@@ -1,0 +1,87 @@
+# RPT for MVEE
+
+**Version:** 0.2.0
+**Last updated:** 2026-12-29
+
+Explain in short what it does, to which paper it is connected, authors, etcetera...
+
+We are always happy to improve the github repo. If you find any bugs or have suggestions for improvements, please email to: r.oomen@uva.nl
+
+Changes are summarized per version in [`HISTORY.md`](HISTORY.md).
+
+## Contents
+
+- [Functionality](#functionality)
+- [Repo structure](#repo-structure)
+- [Testing and Own Usage](#testing-and-own-usage)
+
+## Functionality
+
+Describe the functionality of the github repo. What does it do, what problems does it solve.
+
+## Repo structure
+
+```text
+RPT4MVEE/
+|-- .gitattributes                                # Normalize text in Git and use platform defaults for ordinary documents.
+|-- .gitignore
+|-- github_update.txt                             # Local release instructions.
+|-- HISTORY.md                                    # History
+|-- pyproject.toml
+|-- README.md                                     # RPT for MVEE
+|-- requirements.txt                              # Python dependencies.
+|-- .githooks/
+|   |-- pre-commit                                # Run RPT4MVEE release checks and refresh generated files.
+|   |-- pre-commit.ps1                            # Check the staged release before updating requirements and the README.
+|   |-- pre-push                                  # Forward the remote name and Git's reference updates to the version check.
+|   `-- pre-push.ps1                              # Check committed versions against the remote branch tips provided by Git.
+|-- jsons/
+|   |-- objective_options.json
+|   |-- lifted/
+|   |   `-- conic_xX_notation.json
+|   `-- original/
+|       |-- conic_x_notation.json
+|       `-- K5I10_l2q3p1e4s0_20261229112249.json
+|-- legacy/
+|   |-- conic_json_to_latex_vold.py               # Render original or lifted conic JSON into LaTeX.
+|   |-- conic_psd_update.zip
+|   |-- conic_x_problem_notation_vold.json
+|   |-- rpt_products_vold.py                      # Generate lifted RPT constraints for all 15 cone pairs (basic variants and specified matrix alternatives).
+|   |-- test_psd_vold.py                          # Run python -m unittest -v test_psd from the extracted directory.
+|   |-- test_rpt_products_vold.py                 # Numerical regression tests for all basic cases and matrix alternatives.
+|   `-- validate_conic_json_vold.py               # Structural validator for original and lifted conic JSON.
+|-- scripts/
+|   |-- check_push_version.py                     # Require a higher RPT4MVEE release version on branch pushes.
+|   |-- check_version_history.py                  # Validate the RPT4MVEE version and latest HISTORY.md release.
+|   |-- release.py                                # Read RPT4MVEE release metadata from the working tree, index or a commit.
+|   |-- update_repo_structure.py                  # Update the README release details and repository tree from staged files.
+|   `-- update_requirements.py                    # Refresh requirements from staged project metadata and the local venv.
+`-- src/
+    |-- generate_conic_json.py                    # Generate a compact, full-dimensional affine-conic problem using NumPy.
+    |-- checks/
+    |   |-- check_boundedness.py                  # Check feasible-set boundedness with a direct certificate or MOSEK Fusion.
+    |   |-- check_full_dimensionality.py          # Certify full dimensionality of a version 2 conic problem by strict feasibility.
+    |   `-- validate_conic_json.py                # Structural validator for original and lifted conic JSON.
+    |-- helpers/
+    |   `-- objective_functions.py                # Restricted mathematical expressions for conic objective functions.
+    |-- latex/
+    |   `-- conic_json_to_latex.py                # Render original or lifted conic JSON into LaTeX.
+    |-- rpt/
+    |   `-- rpt_products.py                       # Generate lifted RPT constraints for all 15 cone pairs (basic variants and specified matrix alternatives).
+    `-- tests/
+        |-- test_generate_conic_json.py           # Run with python -m unittest -v test_generate_conic_json.
+        `-- test_rpt_products.py                  # RPT and symmetric-matrix regression tests for the five-cone example.
+```
+
+The folders such as `.venv` and `__pycache__` are machine specific. They do not belong in Git and are excluded via `.gitignore`.
+
+## Testing and Own Usage
+
+### Testing
+
+Describe here how to test an approximation or exact method. 
+
+### Own Usage
+
+Describe here how to use the repo for your uncertainty sets created by a user.
+---

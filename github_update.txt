@@ -1,0 +1,70 @@
+cd "C:\Users\Ralph\Documents\Ralph Werk\UvA\RPT4MVEE"
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.venv\Scripts\Activate
+git status
+
+git add -A
+git commit -m "Initial commit"
+git push origin main
+deactivate
+
+
+-
+
+
+
+
+
+
+
+UPDATE PROMPT:
+
+
+RELEASE_VERSION: 0.2.0
+
+Prepare a new release for the current RPT4MVEE project.
+
+Use the value of RELEASE_VERSION as the sole source for the new version number. Use that value wherever RELEASE_VERSION appears below. Do not ask for the version again.
+
+Do not stage, commit, or push any changes. Leave the pre-commit hook and both update scripts for Git to run at commit time. They can write and stage files.
+
+First, review the following items.
+- pyproject.toml
+- HISTORY.md
+- README.md and requirements.txt
+- .githooks/pre-commit and .githooks/pre-commit.ps1
+- scripts/update_requirements.py and scripts/update_repo_structure.py
+- scripts/check_version_history.py
+- The full Git diff against HEAD and any new, untracked files intended for the release
+
+Then follow these steps.
+
+1. Set [project].version in pyproject.toml to RELEASE_VERSION.
+2. Update HISTORY.md.
+   - Keep the "## Unreleased" section at the top.
+   - Put "_No unreleased changes yet._" in that section.
+   - Directly below it, use the heading "## RELEASE_VERSION — YYYY-MM-DD" with the current date in the Europe/Amsterdam time zone.
+   - Describe only changes supported by the diff or new files intended for the release.
+   - Group changes under Added, Changed, and Fixed where appropriate.
+     - Use Added for new features or capabilities.
+     - Use Changed for updates to the behavior or implementation of a feature that already worked correctly.
+     - Use Fixed for corrections to bugs or other broken behavior in existing features.
+   - Leave previous releases intact.
+3. Leave generated content untouched. At commit time, the pre-commit hook runs these steps in order.
+   - scripts/update_requirements.py refreshes the generated section of requirements.txt from the project's .venv and preserves manual entries.
+   - scripts/update_repo_structure.py copies the version and date from the first published release heading in staged HISTORY.md into the README.md fields "Version" and "Last updated". It rebuilds the "Repo structure" tree from staged files.
+   - scripts/check_version_history.py validates the release. The README header may still show the previous release during preparation.
+4. Verify that scripts/check_version_history.py checks [project].version against the first published release heading in HISTORY.md. Modify the checker only if necessary. Do not require the generated README header to match before the hook runs.
+5. Run the following checks without changing the Git index.
+   - Confirm that git rev-parse --git-path hooks/pre-commit resolves to .githooks/pre-commit and that the project's .venv Python starts.
+   - Check for unstaged README.md edits or pending requirements.txt edits that could block regeneration. Preserve those edits.
+   - Parse pyproject.toml and confirm that [project].version equals RELEASE_VERSION.
+   - Run python scripts/check_version_history.py --check-only.
+   - Run git diff --check HEAD.
+6. Finish by reporting the following details.
+   - The release version used
+   - The files changed
+   - The checks performed
+   - The updates expected at commit time and any remaining blockers
+
+For future releases, change only the RELEASE_VERSION value on the first line of this prompt.

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Forward the remote name and Git's reference updates to the version check.
+hook_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 1
+exec powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass \
+    -File "$hook_dir/pre-push.ps1" -RemoteName "${1:-origin}"

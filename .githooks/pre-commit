@@ -1,0 +1,5 @@
+#!/bin/sh
+# Run RPT4MVEE release checks and refresh generated files.
+hook_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 1
+exec powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass \
+    -File "$hook_dir/pre-commit.ps1"

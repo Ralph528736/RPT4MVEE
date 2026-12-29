@@ -1,0 +1,31 @@
+[project]
+name = "rpt-4-mvee"
+version = "0.2.0"
+description = "Implementation of RPT-based safe approximation and two exact methods for solving the Minimum-Volume Enclosing Ellipsoid problem."
+readme = "README.md"
+requires-python = ">=3.12,<3.15"
+dependencies = ["numpy"]
+
+[project.optional-dependencies]
+dev = ["ruff>=0.12,<1"]
+expressions = ["sympy"]
+solver = ["mosek"]
+
+[tool.ruff]
+line-length = 79
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["D", "E", "F", "I", "W"]
+ignore = ["D100", "D101", "D105", "D106"]
+fixable = ["ALL"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+docstring-code-format = true
