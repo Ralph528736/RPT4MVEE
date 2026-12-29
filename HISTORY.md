@@ -4,6 +4,30 @@
 
 _No unreleased changes yet._
 
+## 0.2.0 — 2026-12-29
+
+### Added
+
+- Regression tests compare generated RPT constraints with the bundled
+  lifted JSON and check how LaTeX renders the example expression objective
+  in both formulations.
+
+### Changed
+
+- The generator now saves problems in `jsons/original/` by default.
+  Use `--output-dir` to choose another directory.
+- Command examples now use the repository root and the current JSON paths.
+
+### Fixed
+
+- Corrected imports after the source files moved into subdirectories.
+  The command-line tools work as modules and as standalone scripts,
+  including when validating and rendering symbolic objectives.
+- Restored test discovery from the repository root and corrected the
+  example path and mock targets in the regression tests.
+- The LaTeX test now checks the number of constraints independently of
+  the wording around the count.
+
 ## 0.1.0 — 2026-12-29
 
 ### Added

@@ -1,24 +1,32 @@
 """Render original or lifted conic JSON into LaTeX.
 
-Requires validate_conic_json.py from this release. No external Python
-packages for matrix-based objectives; expression objectives require SymPy.
+Only expression objectives require SymPy.
 The numerical arrays are never modified. The optional latex
 metadata is trusted raw LaTeX math, not executable Python or symbolic algebra.
 
-PowerShell:
-    python conic_json_to_latex.py conic_x_problem_notation.json output_numeric.tex --display numeric-matrix
-    python conic_json_to_latex.py conic_x_problem_notation.json output_numeric.tex --display numeric-expanded
-    python conic_json_to_latex.py conic_x_problem_notation.json output_symbolic.tex --display symbolic-shorthand
-    python conic_json_to_latex.py conic_x_problem_notation.json output_symbolic.tex --display symbolic-full
+Run from the repository root with PowerShell.
+
+    $original = "jsons/original/conic_x_notation.json"
+    $lifted = "jsons/lifted/conic_xX_notation.json"
+    python -m src.latex.conic_json_to_latex $original original.tex
+    python -m src.latex.conic_json_to_latex $lifted rpt.tex --original $original
 """
 import argparse
 import math
-from pathlib import Path
+import sys
 from decimal import Decimal, localcontext
 from fractions import Fraction
+from pathlib import Path
 
-from validate_conic_json import (
-    ValidationError, as_pencil, load_problem, validate_document, validate_problem,
+if __name__ == "__main__" and not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from src.checks.validate_conic_json import (
+    ValidationError,
+    as_pencil,
+    load_problem,
+    validate_document,
+    validate_problem,
 )
 
 MODES = ("numeric-matrix", "numeric-expanded", "symbolic-full",
@@ -307,7 +315,11 @@ def objective_latex(obj, lifted, K, display_mode="numeric", *, notation=None):
             return r"\operatorname{tr}\!\left(" + Q + Z + r"\right) + " + linear
         return linear
     if obj["type"] == "expression":
-        from objective_functions import expression_for_formulation, expression_latex
+        from src.helpers.objective_functions import (
+            expression_for_formulation,
+            expression_latex,
+        )
+
         return expression_latex(expression_for_formulation(obj, K, lifted=lifted).expression)
     if obj["type"] == "least_squares":
         A, b = obj["A"], obj["b"]
@@ -351,7 +363,6 @@ def constraint_definition(c, i, lifted, display_mode="numeric", *, notation=None
         for key, block_name in zip(blocks, names):
             add_equation(block_name, a[key], key)
     elif t == "positive_semidefinite":
-        n = c["cone"]["matrix_dim"]
         pencil = as_pencil(c["cone"], a)
         terms = []
         for k, M in enumerate(pencil["A"]):
@@ -416,7 +427,8 @@ def render(problem, original=None, include_original=True, sdp=True,
         r"\end{equation}", rf"Here ${x}\in\mathbb{{R}}^{{{K}}}$" + (rf", ${X}\in\mathbb{{S}}^{{{K}}}$" if lifted else "")
         + rf" and ${index}={len(constraints)}$. The cones follow the same notation convention as in the paper and RPT Table.", ""]
     if lifted and obj["type"] == "expression":
-        from objective_functions import expression_for_formulation
+        from src.helpers.objective_functions import expression_for_formulation
+
         result = expression_for_formulation(obj, K, lifted=True)
         if result.status == "unchanged_nonlinear":
             lines.append("The general objective is retained as a function of $"

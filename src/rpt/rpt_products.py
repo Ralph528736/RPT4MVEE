@@ -1,6 +1,6 @@
 """Generate lifted RPT constraints for all 15 cone pairs (basic variants and specified matrix alternatives).
 
-Input: affine-conic-problem version 2 (see validate_conic_json.py).
+Input: affine-conic-problem version 2 (see src.checks.validate_conic_json).
 
 For PSD outputs, affine.A stores [A0,...,AK] and affine.X_terms stores
 {i,j,B} for the term B X_ij, with 1 <= i <= j <= K. All matrices are
@@ -17,31 +17,35 @@ shape (K, 1). At X = x x^T this equals the original product exactly
 (up to floating-point rounding). X is not constrained to equal x x^T
 by this module.
 
-No solver or external Python packages are needed. Keep this file and
-validate_conic_json.py in the same directory.
+Only expression objectives require SymPy. Run from the repository root
+with PowerShell. Omit the output path to print the JSON to stdout.
 
-PowerShell:
-    python rpt_products.py conic_x_problem_notation.json rpt_xX_constraints.json
+    $original = "jsons/original/conic_x_notation.json"
+    python -m src.rpt.rpt_products $original jsons/lifted/products.json
 """
 
 import argparse
-from copy import deepcopy
 import json
+import sys
+from copy import deepcopy
 from pathlib import Path
 from urllib.parse import quote
 
-from validate_conic_json import (
-    as_pencil, check_pencil,
+if __name__ == "__main__" and not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from src.checks.validate_conic_json import (
     ValidationError,
+    as_pencil,
     check_affine_map,
     check_constraints,
     check_finite_number,
     check_K,
+    check_pencil,
     load_problem,
     require,
     validate_problem,
 )
-
 
 LINEAR = "nonnegative"
 QUADRATIC = "second_order"

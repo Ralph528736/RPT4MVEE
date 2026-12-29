@@ -1,21 +1,31 @@
 """RPT and symmetric-matrix regression tests for the five-cone example.
 
-Place beside rpt_products.py, validate_conic_json.py,
-conic_json_to_latex.py and conic_x_problem_notation.json.
+Run from the repository root with PowerShell.
 
-PowerShell:
-    python -m unittest -v test_rpt_products
+    python -m unittest -v src.tests.test_rpt_products
 """
+import sys
 import unittest
 from copy import deepcopy
+from importlib.util import find_spec
 from pathlib import Path
 
 import numpy as np
-import rpt_products as r
-from conic_json_to_latex import render
-from validate_conic_json import ValidationError, load_problem, validate_document
 
-EXAMPLE = Path(__file__).with_name("conic_x_problem_notation.json")
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from src import JSON_DIR
+from src.checks.validate_conic_json import (
+    ValidationError,
+    load_problem,
+    validate_document,
+)
+from src.latex.conic_json_to_latex import render
+from src.rpt import rpt_products as r
+
+EXAMPLE = JSON_DIR / "original" / "conic_x_notation.json"
+LIFTED = JSON_DIR / "lifted" / "conic_xX_notation.json"
 BLOCKS = {"second_order": ("t", "u"), "power": ("v", "w"),
           "exponential": ("a", "b", "c")}
 
@@ -87,6 +97,23 @@ class AllCases(unittest.TestCase):
     def setUpClass(cls):
         cls.problem = load_problem(EXAMPLE)
         validate_document(cls.problem)
+
+    def test_lifted_example(self):
+        """Check that the bundled lift matches the original example."""
+        lifted = load_problem(LIFTED)
+        validate_document(lifted)
+        self.assertEqual(r.make_rpt_document(self.problem), lifted)
+
+    @unittest.skipUnless(find_spec("sympy"), "Expression objectives need SymPy")
+    def test_expression_example(self):
+        """Validate and render the example objective in both formulations."""
+        options = load_problem(JSON_DIR / "objective_options.json")
+        problem = dict(
+            self.problem, objective=options["objective_options"]["expression"]
+        )
+        self.assertIn(r"\sin", render(problem))
+        lifted = render(load_problem(LIFTED), problem)
+        self.assertIn("X_{1,2}", lifted.split(r"\text{s.t.}")[0])
 
     def test_all_pairs(self):
         order = (r.LINEAR, r.QUADRATIC, r.POWER, r.EXPONENTIAL, r.SEMIDEFINITE)
@@ -211,7 +238,8 @@ class PencilTests(unittest.TestCase):
         out = r.make_rpt_document(self.p)
         tex = render(out, self.p, display_mode='symbolic')
         self.assertIn('X_{1,2}',tex)
-        self.assertIn('Here $J=65$',tex)
+        self.assertIn("$J=65$", tex)
+        self.assertEqual(tex.count("% Constraint "), 65)
 
 
 if __name__ == "__main__":

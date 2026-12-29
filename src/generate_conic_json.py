@@ -1,7 +1,9 @@
 """Generate a compact, full-dimensional affine-conic problem using NumPy.
 
-    python generate_conic_json.py 5 10
-    python generate_conic_json.py 5 10 --counts 2 3 1 4 0 --seed 42 --output-dir examples
+    python -m src.generate_conic_json 5 10
+    python -m src.generate_conic_json 5 10 --counts 2 3 1 4 0 --seed 42
+
+Files go to jsons/original unless --output-dir is supplied.
 
 Counts are numbers of cone blocks in linear, quadratic, power, exponential,
 semidefinite order. A nonnegative block may hold several scalar inequalities
@@ -13,17 +15,23 @@ All instances contain the origin strictly. The version 2 schema requires an
 objective, so the example's maximization sense is used with A=I and b=0.
 """
 import argparse
-from datetime import datetime
 import json
 import math
-from pathlib import Path
 import sys
+from datetime import datetime
+from pathlib import Path
 
 import numpy as np
 
-from check_boundedness import check_boundedness
-from check_full_dimensionality import check_full_dimensionality
-from validate_conic_json import validate_problem
+if __name__ == "__main__" and not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from src import JSON_DIR
+from src.checks.check_boundedness import check_boundedness
+from src.checks.check_full_dimensionality import check_full_dimensionality
+from src.checks.validate_conic_json import validate_problem
+
+DEFAULT_OUTPUT_DIR = JSON_DIR / "original"
 
 
 def _choose_counts(K, I, counts, rng):
@@ -136,7 +144,7 @@ def generate_problem(K, I, counts=None, *, seed=None):
     raise RuntimeError("Could not certify full dimensionality and boundedness in 20 draws")
 
 
-def generate_file(K, I, counts=None, *, seed=None, output_dir="."):
+def generate_file(K, I, counts=None, *, seed=None, output_dir=DEFAULT_OUTPUT_DIR):
     """Save only a checked problem. Never overwrite another run in the same second."""
     problem = generate_problem(K, I, counts, seed=seed)
     data = json.dumps(problem, indent=2, allow_nan=False) + "\n"
@@ -163,7 +171,7 @@ def main():
     parser.add_argument("--counts", type=int, nargs=5, metavar=("L", "Q", "P", "E", "S"),
                         help="cone counts in the order shown above (default: random)")
     parser.add_argument("--seed", type=int, help="nonnegative seed for repeatable generation")
-    parser.add_argument("--output-dir", type=Path, default=Path("."))
+    parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
     args = parser.parse_args()
     try:
         path = generate_file(args.K, args.I, args.counts, seed=args.seed, output_dir=args.output_dir)

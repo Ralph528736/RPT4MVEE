@@ -1,9 +1,12 @@
 # RPT for MVEE
 
 **Version:** 0.2.0
+
 **Last updated:** 2026-12-29
 
 Explain in short what it does, to which paper it is connected, authors, etcetera...
+
+Describe the functionality of the github repo. What does it do, what problems does it solve.
 
 We are always happy to improve the github repo. If you find any bugs or have suggestions for improvements, please email to: r.oomen@uva.nl
 
@@ -11,13 +14,8 @@ Changes are summarized per version in [`HISTORY.md`](HISTORY.md).
 
 ## Contents
 
-- [Functionality](#functionality)
 - [Repo structure](#repo-structure)
 - [Testing and Own Usage](#testing-and-own-usage)
-
-## Functionality
-
-Describe the functionality of the github repo. What does it do, what problems does it solve.
 
 ## Repo structure
 
@@ -57,6 +55,7 @@ RPT4MVEE/
 |   |-- update_repo_structure.py                  # Update the README release details and repository tree from staged files.
 |   `-- update_requirements.py                    # Refresh requirements from staged project metadata and the local venv.
 `-- src/
+    |-- __init__.py                               # Conic problem generation, validation and RPT tools.
     |-- generate_conic_json.py                    # Generate a compact, full-dimensional affine-conic problem using NumPy.
     |-- checks/
     |   |-- check_boundedness.py                  # Check feasible-set boundedness with a direct certificate or MOSEK Fusion.
@@ -69,7 +68,8 @@ RPT4MVEE/
     |-- rpt/
     |   `-- rpt_products.py                       # Generate lifted RPT constraints for all 15 cone pairs (basic variants and specified matrix alternatives).
     `-- tests/
-        |-- test_generate_conic_json.py           # Run with python -m unittest -v test_generate_conic_json.
+        |-- __init__.py                           # Regression tests for the conic problem tools.
+        |-- test_generate_conic_json.py           # Run with python -m unittest -v src.tests.test_generate_conic_json.
         `-- test_rpt_products.py                  # RPT and symmetric-matrix regression tests for the five-cone example.
 ```
 
@@ -84,4 +84,5 @@ Describe here how to test an approximation or exact method.
 ### Own Usage
 
 Describe here how to use the repo for your uncertainty sets created by a user.
+
 ---

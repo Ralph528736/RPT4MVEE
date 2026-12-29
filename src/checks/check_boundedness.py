@@ -1,14 +1,15 @@
 """Check feasible-set boundedness with a direct certificate or MOSEK Fusion.
 
-PowerShell:
-    python -m pip install Mosek numpy
-    python check_boundedness.py conic_x_problem_notation.json
-    python check_boundedness.py rpt_xX_constraints.json --original conic_x_problem_notation.json --sdp
+Run from the repository root with PowerShell.
 
-Place alongside validate_conic_json.py. Expression objectives also need
-objective_functions.py and SymPy for the existing validation step.
-The original objective is never optimized. Files from generate_conic_json.py
-can be checked with NumPy alone. Other inputs may require a MOSEK license.
+    $original = "jsons/original/conic_x_notation.json"
+    $lifted = "jsons/lifted/conic_xX_notation.json"
+    python -m src.checks.check_boundedness $original
+    python -m src.checks.check_boundedness $lifted --original $original --sdp
+
+The original objective is never optimized. Generated problems can be checked
+with NumPy alone. Other inputs may require MOSEK and a license. Expression
+objectives require SymPy for validation.
 
 For a nonempty closed convex set C = {z : L_i z+b_i in K_i}, C is
 unbounded iff there is a nonzero d with L_i d in K_i for every i.
@@ -22,12 +23,21 @@ Use --original to add the original constraints, and --sdp to impose
 """
 import argparse
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
+
 import numpy as np
-from check_full_dimensionality import check_full_dimensionality
-from validate_conic_json import (as_pencil, load_problem, validate_document,
-                                 validate_problem)
+
+if __name__ == "__main__" and not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from src.checks.check_full_dimensionality import check_full_dimensionality
+from src.checks.validate_conic_json import (
+    as_pencil,
+    load_problem,
+    validate_document,
+    validate_problem,
+)
 
 
 def _balanced_injective_map(problem):

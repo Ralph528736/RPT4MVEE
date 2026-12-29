@@ -1,17 +1,26 @@
-"""Run with python -m unittest -v test_generate_conic_json."""
+"""Run with python -m unittest -v src.tests.test_generate_conic_json."""
+
+import sys
+import unittest
 from collections import Counter
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import unittest
 from unittest.mock import patch
 
 import numpy as np
 
-from check_boundedness import check_boundedness
-from check_full_dimensionality import check_full_dimensionality
-from generate_conic_json import generate_file, generate_problem
-from validate_conic_json import load_problem, validate_json, validate_problem
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from src import generate_conic_json
+from src.checks.check_boundedness import check_boundedness
+from src.checks.check_full_dimensionality import check_full_dimensionality
+from src.checks.validate_conic_json import (
+    load_problem,
+    validate_json,
+    validate_problem,
+)
+from src.generate_conic_json import generate_file, generate_problem
 
 KINDS = ("nonnegative", "second_order", "power", "exponential", "positive_semidefinite")
 
@@ -87,8 +96,9 @@ class GeneratorTests(unittest.TestCase):
 
     def test_inconclusive_checks_leave_no_files(self):
         for check in ("check_boundedness", "check_full_dimensionality"):
-            with TemporaryDirectory() as directory, patch(
-                    "generate_conic_json." + check, return_value={"status": "UNKNOWN"}):
+            with TemporaryDirectory() as directory, patch.object(
+                generate_conic_json, check, return_value={"status": "UNKNOWN"}
+            ):
                 with self.assertRaises(RuntimeError):
                     generate_file(5, 3, seed=12, output_dir=directory)
                 self.assertEqual(list(Path(directory).iterdir()), [])

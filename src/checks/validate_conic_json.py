@@ -1,14 +1,18 @@
 """Structural validator for original and lifted conic JSON.
-No solver or third-party dependencies required.
 
-PowerShell:
-    python validate_conic_json.py conic_x_problem_notation.json
-    python validate_conic_json.py rpt_xX_constraints.json
+Only expression objectives require SymPy. Run from the repository root.
+
+    python -m src.checks.validate_conic_json jsons/original/conic_x_notation.json
+    python -m src.checks.validate_conic_json jsons/lifted/conic_xX_notation.json
 """
 import argparse
 import json
 import math
+import sys
 from pathlib import Path
+
+if __name__ == "__main__" and not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 
 class ValidationError(ValueError):
@@ -235,10 +239,15 @@ def check_objective(objective, K):
                      ('lifted_expression',))
         require(objective['sense'] in ('min', 'max'), path + '.sense', 'expected min or max')
         try:
-            from objective_functions import validate_expression_objective
+            from src.helpers.objective_functions import (
+                validate_expression_objective,
+            )
+
             validate_expression_objective(objective, K)
         except ImportError as exc:
-            raise ValidationError(path + ': expression objectives require SymPy and objective_functions.py') from exc
+            raise ValidationError(
+                path + ': expression objectives require SymPy'
+            ) from exc
         except ValueError as exc:
             raise ValidationError(path + ': ' + str(exc)) from exc
         return

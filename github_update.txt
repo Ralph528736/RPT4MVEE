@@ -66,5 +66,6 @@ Then follow these steps.
    - The files changed
    - The checks performed
    - The updates expected at commit time and any remaining blockers
+   - A suggested commit message in a code block ready to copy. Write exactly one brief sentence summarizing the main change in the reviewed diff and new release files. Use the imperative mood, aim for 72 characters or fewer, and include only the message in the code block.
 
 For future releases, change only the RELEASE_VERSION value on the first line of this prompt.

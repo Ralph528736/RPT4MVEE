@@ -1,7 +1,10 @@
 """Certify full dimensionality of a version 2 conic problem by strict feasibility.
 
-    python check_full_dimensionality.py problem.json
-    python check_full_dimensionality.py problem.json --point 1 0 -2
+Run from the repository root with PowerShell.
+
+    $original = "jsons/original/K5I10_l2q3p1e4s0_20261229112249.json"
+    python -m src.checks.check_full_dimensionality $original
+    python -m src.checks.check_full_dimensionality $original --point 0 0 0 0 0
 
 The default witness is the origin. If every affine image is in the interior
 of its cone, continuity and finiteness give a common open ball around the
@@ -10,12 +13,19 @@ affine map can lie entirely in a cone face.
 """
 import argparse
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import numpy as np
 
-from validate_conic_json import as_pencil, load_problem, validate_problem
+if __name__ == "__main__" and not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from src.checks.validate_conic_json import (
+    as_pencil,
+    load_problem,
+    validate_problem,
+)
 
 
 def _strictly_inside(constraint, x, tol):

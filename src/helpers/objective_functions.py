@@ -2,6 +2,7 @@
 
 Requires SymPy (pip install sympy). The input is parsed with Python's AST
 and an explicit allowlist, never with eval, sympify on strings, or exec.
+See the expression example in jsons/objective_options.json.
 Syntax: x1,...,xK; X12 or X1_2 for lifted matrix entries (one-based).
 For multi-digit indices use X1_12, etc. X is symmetric.
 
