@@ -4,6 +4,23 @@
 
 _No unreleased changes yet._
 
+## 0.2.2 — 2026-12-30
+
+### Added
+
+- Ten example problems in `jsons/original/` cover all five supported cone
+  types in two to five variables.
+- A regression test checks that original and lifted inputs with the same
+  filename produce separate LaTeX files.
+
+### Changed
+
+- The LaTeX converter moved from `src.latex.conic_json_to_latex` to
+  `tex.conic_json_to_latex`. Run it without the former output argument.
+  It replaces the input filename's extension with `.tex`, saves the file in
+  `tex/original/` or `tex/lifted/` according to the JSON format, and prints
+  the output path.
+
 ## 0.2.1 — 2026-12-29
 
 ### Changed

@@ -4,12 +4,19 @@ Only expression objectives require SymPy.
 The numerical arrays are never modified. The optional latex
 metadata is trusted raw LaTeX math, not executable Python or symbolic algebra.
 
+The output uses the input filename with a .tex extension in tex/original
+or tex/lifted, according to the JSON document format.
+
 Run from the repository root with PowerShell.
 
     $original = "jsons/original/conic_x_notation.json"
     $lifted = "jsons/lifted/conic_xX_notation.json"
-    python -m src.latex.conic_json_to_latex $original original.tex
-    python -m src.latex.conic_json_to_latex $lifted rpt.tex --original $original
+    python -m tex.conic_json_to_latex $original
+    python -m tex.conic_json_to_latex $lifted --original $original
+
+You can also run the script directly.
+
+    python tex/conic_json_to_latex.py $original
 """
 import argparse
 import math
@@ -19,8 +26,9 @@ from fractions import Fraction
 from pathlib import Path
 
 if __name__ == "__main__" and not __package__:
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from src import TEX_DIR
 from src.checks.validate_conic_json import (
     ValidationError,
     as_pencil,
@@ -466,9 +474,8 @@ def render(problem, original=None, include_original=True, sdp=True,
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("input", type=Path)
-    p.add_argument("output", type=Path)
     p.add_argument("--original", type=Path, help="Original problem for objective and constraints")
     p.add_argument("--rpt-only", action="store_true", help="Do not append original constraints")
     p.add_argument("--no-sdp", action="store_true", help="Omit X-xx^T PSD condition")
@@ -478,15 +485,21 @@ def main():
     p.add_argument("--define-symbols", action="store_true",
                    help="Append numerical definitions of displayed symbols")
     a = p.parse_args()
-    if a.output.resolve() in (a.input.resolve(), a.original.resolve() if a.original else None):
-        p.error("Output must not overwrite input")
     try:
-        result = render(load_problem(a.input),
+        problem = load_problem(a.input)
+        result = render(problem,
                         load_problem(a.original) if a.original else None,
                         not a.rpt_only, not a.no_sdp, a.display, a.define_symbols)
         if a.standalone:
             result = "\\documentclass{article}\n\\usepackage{amsmath,amssymb}\n\\begin{document}\n" + result + "\\end{document}\n"
-        a.output.write_text(result, encoding="utf-8")
+        lifted = problem["format"] == "lifted-affine-conic-constraints"
+        folder = TEX_DIR / ("lifted" if lifted else "original")
+        output = folder / a.input.with_suffix(".tex").name
+        if output.resolve() in (a.input.resolve(), a.original.resolve() if a.original else None):
+            p.error("Output must not overwrite input")
+        folder.mkdir(parents=True, exist_ok=True)
+        output.write_text(result, encoding="utf-8")
+        print(output)
     except (ValidationError, ValueError, OSError) as exc:
         p.exit(1, f"ERROR: {exc}\n")
 

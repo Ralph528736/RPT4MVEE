@@ -1,0 +1,89 @@
+{
+  "format": "affine-conic-problem",
+  "version": 2,
+  "name": "example6",
+  "K": 2,
+  "objective": {
+    "type": "least_squares",
+    "sense": "max",
+    "A": [
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "b": [
+      1,
+      2
+    ]
+  },
+  "constraints": [
+    {
+      "id": "exp",
+      "cone": {
+        "type": "exponential"
+      },
+      "affine": {
+        "output_dim": 3,
+        "a": {
+          "output_dim": 1,
+          "A": [
+            [
+              1,
+              0
+            ]
+          ],
+          "b": [
+            0
+          ]
+        },
+        "b": {
+          "output_dim": 1,
+          "A": [
+            [
+              0,
+              0
+            ]
+          ],
+          "b": [
+            1
+          ]
+        },
+        "c": {
+          "output_dim": 1,
+          "A": [
+            [
+              0,
+              1
+            ]
+          ],
+          "b": [
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "cut",
+      "cone": {
+        "type": "nonnegative"
+      },
+      "affine": {
+        "output_dim": 1,
+        "A": [
+          [
+            1,
+            -1
+          ]
+        ],
+        "b": [
+          2
+        ]
+      }
+    }
+  ]
+}

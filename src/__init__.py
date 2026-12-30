@@ -2,4 +2,6 @@
 
 from pathlib import Path
 
-JSON_DIR = Path(__file__).resolve().parents[1] / "jsons"
+_ROOT = Path(__file__).resolve().parents[1]
+JSON_DIR = _ROOT / "jsons"
+TEX_DIR = _ROOT / "tex"

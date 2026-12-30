@@ -1,8 +1,8 @@
 # RPT for MVEE
 
-**Version:** 0.2.1
+**Version:** 0.2.2
 
-**Last updated:** 2026-12-29
+**Last updated:** 2026-12-30
 
 Explain in short what it does, to which paper it is connected, authors, etcetera...
 
@@ -39,6 +39,16 @@ RPT4MVEE/
 |   |   `-- conic_xX_notation.json
 |   `-- original/
 |       |-- conic_x_notation.json
+|       |-- example1.json
+|       |-- example10.json
+|       |-- example2.json
+|       |-- example3.json
+|       |-- example4.json
+|       |-- example5.json
+|       |-- example6.json
+|       |-- example7.json
+|       |-- example8.json
+|       |-- example9.json
 |       `-- K5I10_l2q3p1e4s0_20261229112249.json
 |-- legacy/
 |   |-- conic_json_to_latex_vold.py               # Render original or lifted conic JSON into LaTeX.
@@ -54,23 +64,25 @@ RPT4MVEE/
 |   |-- release.py                                # Read RPT4MVEE release metadata from the working tree, index or a commit.
 |   |-- update_repo_structure.py                  # Update the README release details and repository tree from staged files.
 |   `-- update_requirements.py                    # Refresh requirements from staged project metadata and the local venv.
-`-- src/
-    |-- __init__.py                               # Conic problem generation, validation and RPT tools.
-    |-- generate_conic_json.py                    # Generate a compact, full-dimensional affine-conic problem using NumPy.
-    |-- checks/
-    |   |-- check_boundedness.py                  # Check feasible-set boundedness with a direct certificate or MOSEK Fusion.
-    |   |-- check_full_dimensionality.py          # Certify full dimensionality of a version 2 conic problem by strict feasibility.
-    |   `-- validate_conic_json.py                # Structural validator for original and lifted conic JSON.
-    |-- helpers/
-    |   `-- objective_functions.py                # Restricted mathematical expressions for conic objective functions.
-    |-- latex/
-    |   `-- conic_json_to_latex.py                # Render original or lifted conic JSON into LaTeX.
-    |-- rpt/
-    |   `-- rpt_products.py                       # Generate lifted RPT constraints for all 15 cone pairs (basic variants and specified matrix alternatives).
-    `-- tests/
-        |-- __init__.py                           # Regression tests for the conic problem tools.
-        |-- test_generate_conic_json.py           # Run with python -m unittest -v src.tests.test_generate_conic_json.
-        `-- test_rpt_products.py                  # RPT and symmetric-matrix regression tests for the five-cone example.
+|-- src/
+|   |-- __init__.py                               # Conic problem generation, validation and RPT tools.
+|   |-- generate_conic_json.py                    # Generate a compact, full-dimensional affine-conic problem using NumPy.
+|   |-- checks/
+|   |   |-- check_boundedness.py                  # Check feasible-set boundedness with a direct certificate or MOSEK Fusion.
+|   |   |-- check_full_dimensionality.py          # Certify full dimensionality of a version 2 conic problem by strict feasibility.
+|   |   `-- validate_conic_json.py                # Structural validator for original and lifted conic JSON.
+|   |-- helpers/
+|   |   `-- objective_functions.py                # Restricted mathematical expressions for conic objective functions.
+|   |-- rpt/
+|   |   `-- rpt_products.py                       # Generate lifted RPT constraints for all 15 cone pairs (basic variants and specified matrix alternatives).
+|   `-- tests/
+|       |-- __init__.py                           # Regression tests for the conic problem tools.
+|       |-- test_conic_json_to_latex.py           # Check automatic output paths for the LaTeX converter.
+|       |-- test_generate_conic_json.py           # Run with python -m unittest -v src.tests.test_generate_conic_json.
+|       `-- test_rpt_products.py                  # RPT and symmetric-matrix regression tests for the five-cone example.
+`-- tex/
+    |-- __init__.py                               # LaTeX tools for conic problems.
+    `-- conic_json_to_latex.py                    # Render original or lifted conic JSON into LaTeX.
 ```
 
 The folders such as `.venv` and `__pycache__` are machine specific. They do not belong in Git and are excluded via `.gitignore`.
@@ -83,6 +95,23 @@ Describe here how to test an approximation or exact method.
 
 ### Own Usage
 
-Describe here how to use the repo for your uncertainty sets created by a user.
+#### Convert conic JSON to LaTeX
+
+Run these commands in PowerShell from the repository root.
+
+```powershell
+$original = "jsons/original/conic_x_notation.json"
+$lifted = "jsons/lifted/conic_xX_notation.json"
+python -m tex.conic_json_to_latex $original
+python -m tex.conic_json_to_latex $lifted --original $original
+```
+
+The converter saves `tex/original/conic_x_notation.tex` and
+`tex/lifted/conic_xX_notation.tex`. It keeps the input filename and replaces
+the extension with `.tex`. The JSON format determines the output folder.
+For lifted inputs without an objective, supply the original problem with
+`--original`.
+
+Run `python tex/conic_json_to_latex.py --help` for all display options.
 
 ---

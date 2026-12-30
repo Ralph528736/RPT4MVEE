@@ -21,8 +21,8 @@ from src.checks.validate_conic_json import (
     load_problem,
     validate_document,
 )
-from src.latex.conic_json_to_latex import render
 from src.rpt import rpt_products as r
+from tex.conic_json_to_latex import render
 
 EXAMPLE = JSON_DIR / "original" / "conic_x_notation.json"
 LIFTED = JSON_DIR / "lifted" / "conic_xX_notation.json"
